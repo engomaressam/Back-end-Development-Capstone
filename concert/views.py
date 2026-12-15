@@ -8,7 +8,14 @@ from django.contrib.auth.hashers import make_password
 
 from concert.forms import LoginForm, SignUpForm
 from concert.models import Concert, ConcertAttending
+import os
+
 import requests as req
+
+# The two microservices deployed in module 4: Get Songs on Red Hat OpenShift and Get Pictures on IBM Code Engine.
+# Either URL can be overridden with an environment variable of the same name.
+SONGS_URL = os.environ.get("SONGS_URL", "http://songs-sn-labs-engomare.labs-prod-openshift-san-a45631dc5778dc6371c67d206ba9ae5c-0000.us-east.containers.appdomain.cloud")
+PHOTO_URL = os.environ.get("PHOTO_URL", "https://pictures.2ieco30cu6iw.us-south.codeengine.appdomain.cloud")
 
 
 # Create your views here.
@@ -36,20 +43,14 @@ def index(request):
 
 
 def songs(request):
-    songs = {"songs": [{"id": 1, "title": "duis faucibus accumsan odio curabitur convallis", "lyrics": "Morbi non lectus. Aliquam sit amet diam in magna bibendum imperdiet. Nullam orci pede, venenatis non, sodales sed, tincidunt eu, felis."}]}
+    songs = req.get(f"{SONGS_URL}/song", timeout=20).json()
     return render(request, "songs.html", {"songs": songs["songs"]})
 
 
 def photos(request):
-    photos = [{
-        "id": 1,
-        "pic_url": "http://dummyimage.com/136x100.png/5fa2dd/ffffff",
-        "event_country": "United States",
-        "event_state": "District of Columbia",
-        "event_city": "Washington",
-        "event_date": "11/16/2022"
-    }]
+    photos = req.get(f"{PHOTO_URL}/picture", timeout=20).json()
     return render(request, "photos.html", {"photos": photos})
+
 
 def login_view(request):
     if request.method == "POST":
