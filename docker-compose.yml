@@ -10,7 +10,7 @@ services:
       retries: 20
 
   songs:
-    build: https://github.com/engomaressam/Back-End-Development-Songs.git#${SERVICES_REF:-main}
+    build: https://github.com/engomaressam/Back-End-Development-Songs.git#main
     environment:
       MONGODB_SERVICE: mongo
     depends_on:
@@ -20,7 +20,7 @@ services:
       - "8080:8080"
 
   pictures:
-    build: https://github.com/engomaressam/Back-End-Development-Pictures.git#${SERVICES_REF:-main}
+    build: https://github.com/engomaressam/Back-End-Development-Pictures.git#main
     ports:
       - "3000:3000"
 
