@@ -1,5 +1,6 @@
 {% extends "base.html" %} {% load static %} {% block content %}
 <div class="container">
+  {% if error %}<p class="alert alert-warning mt-3">{{ error }}</p>{% endif %}
   <div class="row">
     {% for photo in photos %}
     <div class="col-lg-4 col-md-6 d-flex align-items-stretch py-3 mb-3">

@@ -20,13 +20,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-__a-u30pii=rp1qde9t@zdmykl=my#x0679qk#k895i7f#=+c="
+# The key below is the template's development key: set DJANGO_SECRET_KEY anywhere the site is public.
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY", "django-insecure-__a-u30pii=rp1qde9t@zdmykl=my#x0679qk#k895i7f#=+c="
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# SECURITY WARNING: don't run with debug turned on in production! DJANGO_DEBUG=0 turns it off.
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 # '.cognitiveclass.ai' matches the lab's proxy hosts ('*.cognitiveclass.ai' is not a pattern Django understands).
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', '.cognitiveclass.ai']
+# DJANGO_ALLOWED_HOSTS adds more, separated by commas.
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', '.cognitiveclass.ai'] + [
+    host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if host
+]
 CSRF_TRUSTED_ORIGINS = ['https://*.cognitiveclass.ai']
 
 # Application definition

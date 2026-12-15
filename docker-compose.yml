@@ -1,0 +1,37 @@
+# The whole band website on one machine: MongoDB, the Songs and Pictures services (built straight from their
+# GitHub repositories) and this Django site.  docker compose up --build  then open http://localhost:8000
+services:
+  mongo:
+    image: mongo:7
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping: 1})"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  songs:
+    build: https://github.com/engomaressam/Back-End-Development-Songs.git#main
+    environment:
+      MONGODB_SERVICE: mongo
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  pictures:
+    build: https://github.com/engomaressam/Back-End-Development-Pictures.git#main
+    ports:
+      - "3000:3000"
+
+  web:
+    build: .
+    environment:
+      SONGS_URL: http://songs:8080
+      PHOTO_URL: http://pictures:3000
+      LOAD_SAMPLE_CONCERTS: "1"
+    depends_on:
+      - songs
+      - pictures
+    ports:
+      - "8000:8000"

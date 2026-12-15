@@ -20,7 +20,7 @@ spec:
         run: djangoserver
     spec:
       containers:
-      - image: us.icr.io/sn-labs-engomare/djangoserver:1
+      - image: us.icr.io/${MY_NAMESPACE}/djangoserver:1
         imagePullPolicy: Always
         name: djangoserver
         ports:
