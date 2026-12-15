@@ -25,8 +25,6 @@ jobs:
     # The whole site with docker compose: MongoDB, the Songs and Pictures services (from their repositories) and
     # this Django app; then real requests through the site and screenshots of its pages.
     runs-on: ubuntu-latest
-    env:
-      SERVICES_REF: ${{ github.ref_name == 'portfolio-polish' && 'portfolio-polish' || 'main' }}
     steps:
       - uses: actions/checkout@v4
       - name: Build and start
