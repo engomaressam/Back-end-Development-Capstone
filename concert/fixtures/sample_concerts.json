@@ -1,0 +1,5 @@
+[
+  {"model": "concert.concert", "pk": 1, "fields": {"concert_name": "Coachella 2023", "duration": 72, "city": "Indio, California", "date": "2023-04-14"}},
+  {"model": "concert.concert", "pk": 2, "fields": {"concert_name": "Summer Tour: Dublin", "duration": 3, "city": "Dublin, Ireland", "date": "2027-06-12"}},
+  {"model": "concert.concert", "pk": 3, "fields": {"concert_name": "Summer Tour: Manchester", "duration": 3, "city": "Manchester, England", "date": "2027-06-19"}}
+]

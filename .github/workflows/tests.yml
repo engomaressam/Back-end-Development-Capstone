@@ -1,0 +1,63 @@
+name: tests
+
+on:
+  push:
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  django:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Migrations match the models
+        run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test --verbosity 2
+
+  stack:
+    # The whole site with docker compose: MongoDB, the Songs and Pictures services (from their repositories) and
+    # this Django app; then real requests through the site and screenshots of its pages.
+    runs-on: ubuntu-latest
+    env:
+      SERVICES_REF: ${{ github.ref_name == 'portfolio-polish' && 'portfolio-polish' || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up --build --detach
+      - name: Wait for the site
+        run: |
+          for i in $(seq 1 90); do curl -fs -o /dev/null localhost:8000/ && break; sleep 2; done
+          docker compose ps
+      - name: Pages through the site
+        run: |
+          curl -fs localhost:8000/ | grep -q Djirection
+          # songs come from the Songs service and MongoDB, pictures from the Pictures service
+          curl -fs localhost:8000/songs/ | grep -q "duis faucibus accumsan odio curabitur convallis"
+          curl -fs localhost:8000/photos/ | grep -q "dummyimage.com"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/concert/)" = 302
+          curl -fs localhost:8000/admin/login/ | grep -q "Django administration"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Screenshots
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/screenshots.py http://localhost:8000 screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
+      - name: Logs
+        if: always()
+        run: docker compose logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes

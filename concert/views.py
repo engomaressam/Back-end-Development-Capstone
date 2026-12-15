@@ -12,10 +12,21 @@ import os
 
 import requests as req
 
-# The two microservices deployed in module 4: Get Songs on Red Hat OpenShift and Get Pictures on IBM Code Engine.
-# Either URL can be overridden with an environment variable of the same name.
-SONGS_URL = os.environ.get("SONGS_URL", "http://songs-sn-labs-engomare.labs-prod-openshift-san-a45631dc5778dc6371c67d206ba9ae5c-0000.us-east.containers.appdomain.cloud")
-PHOTO_URL = os.environ.get("PHOTO_URL", "https://pictures.2ieco30cu6iw.us-south.codeengine.appdomain.cloud")
+# The two microservices: Get Songs (Flask + MongoDB, port 8080) and Get Pictures (Flask, port 3000).
+# The defaults suit services running on this machine; set SONGS_URL and PHOTO_URL to use others
+# (docker-compose.yml points them at its own containers; in the course they ran on OpenShift and Code Engine).
+SONGS_URL = os.environ.get("SONGS_URL", "http://localhost:8080")
+PHOTO_URL = os.environ.get("PHOTO_URL", "http://localhost:3000")
+
+
+def fetch_json(url):
+    """GET a service's JSON, or None when the service cannot be reached or answers with an error."""
+    try:
+        res = req.get(url, timeout=20)
+        res.raise_for_status()
+        return res.json()
+    except (req.RequestException, ValueError):
+        return None
 
 
 # Create your views here.
@@ -43,13 +54,17 @@ def index(request):
 
 
 def songs(request):
-    songs = req.get(f"{SONGS_URL}/song", timeout=20).json()
-    return render(request, "songs.html", {"songs": songs["songs"]})
+    data = fetch_json(f"{SONGS_URL}/song")
+    if data is None:
+        return render(request, "songs.html", {"songs": [], "error": "The songs service cannot be reached right now."})
+    return render(request, "songs.html", {"songs": data["songs"]})
 
 
 def photos(request):
-    photos = req.get(f"{PHOTO_URL}/picture", timeout=20).json()
-    return render(request, "photos.html", {"photos": photos})
+    data = fetch_json(f"{PHOTO_URL}/picture")
+    if data is None:
+        return render(request, "photos.html", {"photos": [], "error": "The pictures service cannot be reached right now."})
+    return render(request, "photos.html", {"photos": data})
 
 
 def login_view(request):

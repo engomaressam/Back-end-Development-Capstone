@@ -131,3 +131,7 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Editor and OS files
+.DS_Store
+.idea/

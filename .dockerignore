@@ -1,0 +1,7 @@
+.git
+.github
+docs
+scripts
+db.sqlite3
+__pycache__
+*.pyc

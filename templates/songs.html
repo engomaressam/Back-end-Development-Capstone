@@ -1,4 +1,6 @@
-{% extends "base.html" %} {% block content %} {% for song in songs %}
+{% extends "base.html" %} {% block content %}
+{% if error %}<div class="container"><p class="alert alert-warning mt-3">{{ error }}</p></div>{% endif %}
+{% for song in songs %}
 <div class="row justify-content-end section-bg mb-3 py-3">
   <div class="row" data-bs-toggle="modal" data-bs-target="#abc{{ song.id }}">
     <h3>{{ song.title }}</h3>
